@@ -110,3 +110,12 @@ def test_reported_claims_and_lists_of_possibilities_are_not_judgements():
     assert verify.verdict_phrases("The overlay may contain benign data, malicious code, or more.") == []
     for real in ("The file is benign.", "This executable is safe to run.", "Overall it looks malicious."):
         assert verify.verdict_phrases(real), real
+
+
+def test_tools_named_only_in_next_steps_are_recommendations_not_citations():
+    tools = ["imports", "strings", "virustotal"]
+    answer = "No URLs in the strings [strings].\n\n## Next steps\n1. Review the imports [imports].\n2. Look the hash up on VirusTotal."
+    assert verify.check_answer(answer, ["strings"], tools)["cited_not_run"] == []
+    claim = "It imports CreateRemoteThread [imports].\n\nNext steps:\n1. Check [strings]."
+    assert verify.check_answer(claim, ["strings"], tools)["cited_not_run"] == ["imports"]
+    assert verify.check_answer("Next steps: it is malicious.", [], tools)["verdict"]   # verdicts count everywhere

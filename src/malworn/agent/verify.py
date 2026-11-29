@@ -137,10 +137,23 @@ def verdict_phrases(answer):
     return found
 
 
+_NEXT_STEPS_HEADING = re.compile(r"^\s*(?:#+\s*)?\**\s*next steps?\b", re.IGNORECASE | re.MULTILINE)
+
+
+def claims_part(answer):
+    """The answer without its "Next steps" section. Next steps recommend what to do ("check
+    the imports"); naming a tool there claims no result, so it is not a citation. Until Nov 29
+    such recommendations counted as citing tools that never ran: 38 of 48 O3 answers of v3
+    triggered Malworn to run a tool and ask for a rewrite, almost all for a recommendation."""
+    m = _NEXT_STEPS_HEADING.search(answer or "")
+    return (answer or "")[:m.start()] if m else (answer or "")
+
+
 def check_answer(answer, ran_tools, available_tools):
-    """Problems with an answer. Empty lists everywhere means it passed."""
+    """Problems with an answer. Empty lists everywhere means it passed. A tool named only
+    under "Next steps" is a recommendation, not a citation (claims_part)."""
     ran = set(ran_tools)
-    mentioned = tools_mentioned(answer, available_tools)
+    mentioned = tools_mentioned(claims_part(answer), available_tools)
     return {
         "cited_not_run": [t for t in mentioned if t not in ran],
         "unknown_citations": unknown_citations(answer, available_tools),
