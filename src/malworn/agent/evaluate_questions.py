@@ -117,7 +117,10 @@ def summarize(rows, configs):
 def write_summary(path, summary, rows, configs, files, model):
     lines = ["# Malworn tool selection on analyst questions (O3)", "",
              f"- Files: {', '.join(Path(f).name for f in files)}",
-             f"- Model: `{model}`; {len(QUESTIONS)} questions; no tools run in code (the model chooses all)",
+             f"- Model: `{model}`; {len(QUESTIONS)} questions; "
+             + ("no tools run in code (the model chooses all)" if not any("+core" in c or "+all" in c for c in configs)
+                else "+core/+all configurations run tools in code first, so their Exact and Unnecessary rows "
+                     "count those tools and do not measure the model's choice"),
              f"- Created: {datetime.now(timezone.utc):%Y-%m-%d %H:%M UTC}", "",
              "| Measure | " + " | ".join(configs) + " |", "|---|" + "---|" * len(configs)]
 
