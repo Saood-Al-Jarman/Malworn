@@ -30,6 +30,7 @@ Usage (in the VM, from the repo root; files in any folder):
 """
 import argparse
 import csv
+import re
 import hashlib
 import json
 import sys
@@ -149,7 +150,9 @@ def compare(row, results, size):
     if ver:
         sg = as_bool(row.get("signed"))
         if sg is not None:
-            add("signed", sg, bool(ver.get("has_signature")), sg == bool(ver.get("has_signature")))
+            got = bool(ver.get("has_signature"))
+            catalog = sg and not got and as_bool(row.get("has_overlay")) is False
+            add("signed", sg, got, sg == got, definition=catalog)   # catalog-signed: nothing embedded to find
         fields = ver.get("version_info") or {}
         for col, key in (("version_company", "CompanyName"), ("version_product", "ProductName")):
             if not blank(row.get(col)):
@@ -161,18 +164,22 @@ def compare(row, results, size):
     if die_ran:
         dn = as_bool(row.get("dotnet"))
         if dn is not None:
-            got = any(".net" in t.lower() for t in texts)
+            d = ps.get("detect_it_easy") or {}
+            # a .NET detection outside the packer list (a protector named ".NET Reactor" is not .NET itself)
+            others = [json.dumps(o) if not isinstance(o, str) else o for o in (d.get("other_detections") or [])]
+            got = any(".net" in t.lower() for t in others + [str(d.get("file_type") or "")])
             add("dotnet", dn, got, dn == got)
         if not blank(row.get("die_detects")):
-            exp = str(row["die_detects"]).strip().lower()
-            packers = [json.dumps(p) if not isinstance(p, str) else p
-                       for p in ((ps.get("detect_it_easy") or {}).get("packers") or [])]
-            if exp in ("nothing", "no", "none"):
-                add("die_detects", "no packer", "; ".join(packers) or "no packer", not packers)
+            exp = str(row["die_detects"]).strip()
+            dets = [p for p in ((ps.get("detect_it_easy") or {}).get("packers") or []) if isinstance(p, dict)]
+            got_names = {norm(p.get("name")) for p in dets}
+            shown = "; ".join(f"{p.get('type')}: {p.get('name')}" for p in dets) or "no packer"
+            if exp.lower() in ("nothing", "no", "none", "no packer"):
+                add("die_detects", "no packer", shown, not dets)
             else:
-                first = exp.split()[0]
-                add("die_detects", row["die_detects"], "; ".join(packers) or "no packer",
-                    any(first in p.lower() for p in packers))
+                # sheet entries look like "(Heur) Packer: Generic [Section #6 compressed]"
+                exp_names = {norm(m.split("[")[0]) for m in re.findall(r":\s*([^;\[]+)", exp)}
+                add("die_detects", exp, shown, bool(exp_names) and exp_names <= got_names)
     return out
 
 
