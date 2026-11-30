@@ -13,6 +13,7 @@ malware/
 # === Data and models (too big for GitHub) ===
 data/*
 !data/test_hashes.txt
+!data/ground_truth.csv
 !data/README.md
 *.pt
 *.pth
