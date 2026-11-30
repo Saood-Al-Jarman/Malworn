@@ -43,6 +43,7 @@ from malworn.contract import run_tool
 TOOLS_NEEDED = ("sections", "imports", "extra_checks", "version_info", "packer_signatures",
                 "packing_indicators")
 EMPTY = {None, "", "-", "n/a", "na", "none?"}
+ABSENT = {"none", "no", "absent", "(none)"}          # a version field the sheet marks as not there
 
 
 # --- the sheet --------------------------------------------------------------------------------
@@ -152,7 +153,10 @@ def compare(row, results, size):
         fields = ver.get("version_info") or {}
         for col, key in (("version_company", "CompanyName"), ("version_product", "ProductName")):
             if not blank(row.get(col)):
-                add(col, row[col], fields.get(key), norm(row[col]) == norm(fields.get(key)))
+                if str(row[col]).strip().lower() in ABSENT:
+                    add(col, row[col], fields.get(key), not fields.get(key))
+                else:
+                    add(col, row[col], fields.get(key), norm(row[col]) == norm(fields.get(key)))
     texts, die_ran = die_texts(ps)
     if die_ran:
         dn = as_bool(row.get("dotnet"))
@@ -175,7 +179,7 @@ def compare(row, results, size):
 def packing_call(results):
     pi = results.get("packing_indicators") or {}
     cls = pi.get("packer_classification") or {}
-    packed = bool(pi.get("needs_unpacking")) or pi.get("packing_level") in ("likely", "possible")
+    packed = pi.get("packing_level") == "likely"
     return packed, (cls.get("packer") or ""), pi.get("packing_level")
 
 
@@ -251,8 +255,11 @@ def main(argv=None):
               "| Measure | Result |", "|---|---|",
               f"| Packed files called packed | {sum(p['called_packed'] for p in packed_rows)}/{len(packed_rows)} |",
               f"| ...with UPX named as the packer | {len(named_ok)}/{len(packed_rows)} |",
-              f"| Benign files wrongly called packed | {sum(p['called_packed'] for p in benign_rows)}/{len(benign_rows)} |",
-              f"| ...of which hard negatives | {sum(p['called_packed'] for p in hard)}/{len(hard)} |", "",
+              f"| Benign files wrongly called packed (\"likely\") | {sum(p['called_packed'] for p in benign_rows)}/{len(benign_rows)} |",
+              f"| ...of which hard negatives | {sum(p['called_packed'] for p in hard)}/{len(hard)} |",
+              f"| Benign files rated borderline (\"possible\": the report suggests unpacking to check) | "
+              f"{sum(p['level'] == 'possible' for p in benign_rows)}/{len(benign_rows)} |",
+              f"| ...of which hard negatives | {sum(p['level'] == 'possible' for p in hard)}/{len(hard)} |", "",
               "## Disagreements (read each one: tool error or sheet error?)", ""]
     lines += [f"- {i} / {col}: sheet `{exp}`, tool `{got}`" + (" (definition)" if v == "definition" else "")
               for i, col, exp, got, v in problems] or ["None."]

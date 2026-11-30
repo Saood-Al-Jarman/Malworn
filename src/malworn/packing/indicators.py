@@ -720,8 +720,15 @@ def analyze(path: str, die_result: Optional[Dict[str, Any]] = None) -> Dict[str,
     indicators += code_inds
 
     regions = high_entropy_regions(data, sections)
+    # At most one HIGH_ENTROPY_REGION per section, the strongest: one point per window let a
+    # benign file with many compressed resources (SumatraPDF, 138 windows) reach score 140 and
+    # "likely" on entropy alone (team corpus, Nov 30).
+    strongest = {}
     for reg in regions:
         for idx in reg["section_indexes"]:
+            if idx not in strongest or reg["max_entropy"] > strongest[idx]["max_entropy"]:
+                strongest[idx] = reg
+    for idx, reg in sorted(strongest.items()):
             s = sections[idx]
             if s["entropy"] < THRESHOLDS["entropy_high"]:    # avoid double-counting
                 indicators.append(_ind(

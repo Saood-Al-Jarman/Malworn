@@ -323,3 +323,18 @@ def test_one_call_report_has_each_tool_summary_and_final(write_pe, no_die):
     assert rep["final"]["determination"] == "packed"
     for needle in ("[1] packer_signatures", "[2] packing_indicators", "FINAL ANSWER: PACKED", "re-upload"):
         assert needle in rep["text"], needle
+
+
+def test_many_high_entropy_windows_in_one_section_count_once(tmp_path, monkeypatch):
+    """SumatraPDF (benign, team corpus) had 138 high-entropy windows, each a point: score 140,
+    "likely" packed on entropy alone. Now one per section, the strongest."""
+    from malworn.agent.evaluate_injection import build_pe
+    from malworn.packing import indicators as ind
+    pe = build_pe(tmp_path / "a.exe")
+    many = [{"section_indexes": [0], "max_entropy": 7.0 + i / 100, "offset": 512 * i, "size": 512}
+            for i in range(50)]
+    monkeypatch.setattr(ind, "high_entropy_regions", lambda data, sections: many)
+    res = ind.analyze(str(pe))
+    hits = [i for i in res["indicators"] if i["id"] == "HIGH_ENTROPY_REGION"]
+    assert len(hits) <= 1
+    assert res["packing_indicators_level"] != "likely"

@@ -30,7 +30,7 @@ def test_agreeing_and_disagreeing_columns(tmp_path):
     text = (out / "summary.md").read_text()
     assert "Rows without a file: B002" in text
     assert "B001 / version_product: sheet `Wrong`, tool `Tool`" in text
-    assert "| Benign files wrongly called packed | 0/1 |" in text
+    assert "| Benign files wrongly called packed (\"likely\") | 0/1 |" in text
     for col in ("section_count", "section_names", "has_overlay", "overlay_size_bytes", "signed", "version_company"):
         assert f"B001 / {col}:" not in text, col
 
