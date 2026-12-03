@@ -198,7 +198,7 @@ The agent sends the model a shorter view of this result (see `MODEL_VIEWS` in `a
 | `final_assessment` | object or null | Same as in `packing_indicators`, when the PE checks ran |
 | `summary` | string | One line for the analyst |
 
-### `capa`: Saood, FR12, built
+### `capa`: Saood, FR13, built
 
 Mandiant capa (static; the file is never run) finds capabilities in the code and maps them to MITRE ATT&CK. The tactic chain is computed in code from ATT&CK's Enterprise tactic order, not by the model.
 
@@ -355,7 +355,7 @@ The sample, the tools and the agent loop all run **inside the analysis VM**. The
 
 ## Changes
 
-**v0.3.3 (Nov 26):** new tool `capa` (FR12): capabilities mapped to MITRE ATT&CK, the tactic chain and what to look for next. Default agent prompt a5 (a4's stricter rule on file text plus capa guidance and a MITRE ATT&CK section in the answer).
+**v0.3.3 (Nov 26):** new tool `capa` (FR13; FR12 is the follow-up chat): capabilities mapped to MITRE ATT&CK, the tactic chain and what to look for next. Default agent prompt a5 (a4's stricter rule on file text plus capa guidance and a MITRE ATT&CK section in the answer).
 
 **v0.3.2 (Nov 3):** `virustotal` is built: Hassan's lookup behind a hash-only bridge on Windows; `sha256` added to its keys. Warnings may use a verdict word when it is negated ("not evidence that a file is safe"). The agent's `file` object also carries `filename` and `size_bytes`, the names the report generator reads.
 

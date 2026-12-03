@@ -46,7 +46,7 @@ SPEC = ToolSpec(
     data_keys=("capa_version", "capability_count", "capabilities", "attack_techniques", "tactic_chain",
                "observed_tactics", "furthest_tactic", "look_for_next", "packed_limitation",
                "limitations", "summary"),
-    requirement="FR12",
+    requirement="FR13",
     owner="Saood",
 )
 

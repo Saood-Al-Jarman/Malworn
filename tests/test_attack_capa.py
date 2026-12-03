@@ -1,4 +1,4 @@
-"""capa tool (FR12): capa's JSON -> capabilities, ATT&CK techniques and the tactic chain."""
+"""capa tool (FR13): capa's JSON -> capabilities, ATT&CK techniques and the tactic chain."""
 import json
 import subprocess
 from pathlib import Path
