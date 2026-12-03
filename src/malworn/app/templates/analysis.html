@@ -57,7 +57,7 @@
     {% if report.execution_summary.not_selected_tools %}
     <p class="muted small">Not chosen by the model: {{ report.execution_summary.not_selected_tools | join(", ") }}</p>
     {% endif %}
-    <p class="small"><a href="{{ url_for('report_json', run_id=meta.run_id) }}">Download report.json</a></p>
+    <p class="small"><a href="{{ url_for('report_pdf', run_id=meta.run_id) }}">Download report (PDF)</a> · <a href="{{ url_for('report_json', run_id=meta.run_id) }}">report.json</a></p>
   </aside>
 </section>
 

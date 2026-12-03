@@ -94,6 +94,38 @@ def test_full_flow(client, app):
     assert '<span class="cite">file_type</span>' in body["answer_html"]
     assert "Why not a PE?" in client.get(location).get_data(as_text=True)  # saved in chat history
 
+    # PDF download (FR11): includes the follow-up answer asked above
+    page = client.get(location).get_data(as_text=True)
+    assert "Download report (PDF)" in page
+    pdf = client.get(location + "/report.pdf")
+    assert pdf.status_code == 200
+    assert pdf.mimetype == "application/pdf"
+    assert pdf.data.startswith(b"%PDF-")
+    assert "attachment" in pdf.headers["Content-Disposition"]
+
+
+def test_pdf_falls_back_to_the_built_in_writer(client, monkeypatch):
+    import builtins
+    real_import = builtins.__import__
+
+    def no_reportlab(name, *args, **kwargs):
+        if name.startswith("reportlab"):
+            raise ImportError("no reportlab in this VM")
+        return real_import(name, *args, **kwargs)
+
+    FakeOllama.script = [answer("## Summary\nUPX sections (UPX0) [sections].")]
+    location = upload(client).headers["Location"]
+    assert wait_done(client, location)["status"] == "done"
+    monkeypatch.setattr(builtins, "__import__", no_reportlab)
+    pdf = client.get(location + "/report.pdf")
+    assert pdf.status_code == 200 and pdf.data.startswith(b"%PDF-1.4")
+    assert b"(UPX sections \\(UPX0\\) [sections].) Tj" in pdf.data   # brackets escaped
+    assert b"%%EOF" in pdf.data[-8:]
+
+
+def test_pdf_for_unknown_run_is_404(client):
+    assert client.get("/analysis/20260101T000000Z-abc/report.pdf").status_code == 404
+
 
 def test_model_unreachable_shows_an_error(tmp_path):
     app = create_app(data_dir=tmp_path / "d", ollama_url="http://127.0.0.1:9")

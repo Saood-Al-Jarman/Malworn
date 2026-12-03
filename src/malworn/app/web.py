@@ -372,6 +372,23 @@ def create_app(data_dir=None, ollama_url=None, model=None):
         return send_file(path, mimetype="application/json", as_attachment=True,
                          download_name=f"malworn-{run_id}.json")
 
+    @app.get("/analysis/<run_id>/report.pdf")
+    def report_pdf(run_id):
+        run_dir = store.run_dir(run_id)
+        path = run_dir / "report.json"
+        if not path.is_file():
+            abort(404)
+        from malworn.detection.report_generator import export_pdf
+        report = json.loads(path.read_text(encoding="utf-8"))
+        try:
+            chat = json.loads((run_dir / "chat.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            chat = []
+        # Rebuilt on every download so follow-up answers asked since are included.
+        pdf = export_pdf(report, run_dir / "report.pdf", follow_ups=chat)
+        return send_file(pdf, mimetype="application/pdf", as_attachment=True,
+                         download_name=f"malworn-{run_id}.pdf", max_age=0)
+
     @app.post("/analysis/<run_id>/ask")
     def ask(run_id):
         run_dir = store.run_dir(run_id)

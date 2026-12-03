@@ -83,12 +83,13 @@ The first analysis takes longer while Ollama loads the model onto the GPU (10–
 
 ## Suggested demo (about 5 minutes)
 
-1. **Home page:** point out the ten tools the agent can choose from, and that only the hash leaves the VM.
+1. **Home page:** point out the eleven tools the agent can choose from, and that only the hash leaves the VM.
 2. **Upload `launcher.exe`** (benign). Watch the live panel: the model's reasoning and each tool call appear as they happen.
 3. **Read the explanation:** facts with the tool in brackets, no malicious/benign verdict, "what we cannot tell yet", next steps. Show the full report below it.
 4. **Upload `launcher_upx.exe`** (the packed copy). The packing tools rate packing as likely, and the explanation should say the imports belong to the UPX stub and suggest `upx -d` and re-uploading.
 5. **Ask a follow-up**, e.g. "Which sections look packed, and why?" or "What does the imphash tell me?". The model may run a tool it hasn't run yet; the report updates.
-6. **Safety points:** the sample is stored under its SHA-256, read-only and not executable; the model runs locally; the VirusTotal key never enters the VM.
+6. **Download the PDF** ("Download report (PDF)" under *Tools run*): the explanation, the follow-up answers so far and every tool result, with no verdict (FR11). It uses ReportLab if it is installed and a built-in writer otherwise, so it works in the VM with no internet.
+7. **Safety points:** the sample is stored under its SHA-256, read-only and not executable; the model runs locally; the VirusTotal key never enters the VM.
 
 ## Measuring the agent (for the report)
 

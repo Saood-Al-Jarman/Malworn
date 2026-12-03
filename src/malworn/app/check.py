@@ -99,6 +99,14 @@ def check_capa():
     return True, f"capa found at {path}"
 
 
+def check_pdf():
+    try:
+        import reportlab  # noqa: F401
+        return True, "PDF export: ReportLab found (styled PDF)"
+    except ImportError:
+        return True, "PDF export: built-in writer (plain PDF; install reportlab for the styled version)"
+
+
 def main():
     url = os.environ.get("MALWORN_OLLAMA_URL", DEFAULT_OLLAMA_URL)
     model = os.environ.get("MALWORN_MODEL", DEFAULT_MODEL)
@@ -108,6 +116,7 @@ def main():
         ("Detect It Easy", check_diec),
         ("capa (ATT&CK)", check_capa),
         ("Libraries", check_flask),
+        ("PDF export", check_pdf),
         ("Tools", check_tools),
         ("Data", lambda: check_data(os.environ.get("MALWORN_DATA", "~/malworn-data"))),
     ]
